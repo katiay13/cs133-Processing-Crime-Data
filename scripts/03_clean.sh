@@ -11,15 +11,15 @@ SCRIPT_DIR="$(dirname "$0")"      #  ./scripts
 PROJECT_DIR="$SCRIPT_DIR/.."      #  project folder
 
 #  Data paths
-IN="$PROJECT_DIR/data/interim/02_clean_crimes.csv"
-TEMP="$PROJECT_DIR/data/interim/temp.csv"
-FLAGGED="$PROJECT_DIR/data/interim/03_flagged_rows_crimes.csv"
-REJECTED="$PROJECT_DIR/data/interim/03_rejected_rows_crimes.csv"
-OUT="$PROJECT_DIR/data/interim/03_clean_crimes.csv"
+IN="$PROJECT_DIR/data/interim/02_clean_crimes.tsv"
+TEMP="$PROJECT_DIR/data/interim/03_temp.tsv"
+FLAGGED="$PROJECT_DIR/data/interim/03_flagged_rows_crimes.tsv"
+REJECTED="$PROJECT_DIR/data/interim/03_rejected_rows_crimes.tsv"
+OUT="$PROJECT_DIR/data/interim/03_clean_crimes.tsv"
 
 LOG="$PROJECT_DIR/output/log/"      #  Log path
 
-HEADER="DR_NO,DATE OCC,TIME OCC,AREA NAME,Crm Cd Desc,Weapon Used Cd,Weapon Desc,Status,Status Desc,YEAR OCC,MONTH OCC,DAY OCC,CLEAN TIME OCC,CLEAN STATUS,CLEAN STATUS DESC"
+HEADER=$'DR_NO\tDATE OCC\tTIME OCC\tAREA NAME\tCrm Cd Desc\tWeapon Used Cd\tWeapon Desc\tStatus\tStatus Desc\tYEAR OCC\tMONTH OCC\tDAY OCC\tCLEAN TIME OCC\tCLEAN STATUS\tCLEAN STATUS DESC'
 RESULT=FAIL
 
 mkdir -p "$LOG"
@@ -36,9 +36,9 @@ fi
 
 {
 
-awk -F',' -v FLAGGED="$FLAGGED" -v REJECTED="$REJECTED" '
+awk -F'\t' -v FLAGGED="$FLAGGED" -v REJECTED="$REJECTED" '
 BEGIN {
-OFS=","
+OFS="\t"
 }
 
 NR == 1 {
@@ -77,9 +77,9 @@ if (issues != "")      { print $0, issues > FLAGGED }      #  row stays in outpu
 print $0
 } ' "$IN" > "$TEMP"
 
-NUMFIELDS=$(awk -F',' '{print NF}' "$TEMP" | sort -u)
+NUMFIELDS=$(awk -F'\t' '{print NF}' "$TEMP" | sort -u)
 echo "--- Distinct Field Counts (Want 15) ---"
-awk -F',' '{print NF}' "$TEMP" | sort | uniq -c
+awk -F'\t' '{print NF}' "$TEMP" | sort | uniq -c
 
 echo; echo "--- Diagnostics ---"
 ROWS_IN=$(awk 'END{print NR-1}' "$IN")
@@ -89,7 +89,7 @@ ROWS_FLAGGED=$(awk 'END{print NR-1}' "$FLAGGED")
 echo "Total rows: $ROWS_IN"
 echo "Rows kept: $ROWS_OUT"
 echo "Rows removed for wrong field count: $ROWS_REJECTED"
-echo "Rows flagged (kept, see 03_flagged_rows_crimes.csv): $ROWS_FLAGGED"
+echo "Rows flagged (kept, see 03_flagged_rows_crimes.tsv): $ROWS_FLAGGED"
 
 echo; echo "--- Issue Counts ---"
 for ISSUE in SPACES_FIXED STATUS_UNEXPECTED WEAPON_MISMATCH WEAPON_CODE_NOT_NUMERIC AREA_BLANK CRIME_DESC_BLANK; do
@@ -99,35 +99,35 @@ done
 echo; echo "--- Rows with issues (DR_NO: Issues) ---"
 if [ "$ROWS_FLAGGED" -gt 0 ]; then
 	if [ "$ROWS_FLAGGED" -gt 10 ]; then
-		awk -F"," 'NR>1 {print $1": "$NF}' "$FLAGGED" | head -10 || true
+		awk -F"\t" 'NR>1 {print $1": "$NF}' "$FLAGGED" | head -10 || true
 		echo "..."
 		echo "+$((ROWS_FLAGGED-10)) more"
 	else
-		awk -F"," 'NR>1 {print $1": "$NF}' "$FLAGGED"
+		awk -F"\t" 'NR>1 {print $1": "$NF}' "$FLAGGED"
 	fi
 else
 	echo "No rows with issues"
 fi
 
 echo; echo "--- Clean Status Codes From 02_clean (Count, Code, Description) ---"
-tail -n +2 "$TEMP" | cut -d',' -f14,15 | sort | uniq -c
+tail -n +2 "$TEMP" | cut -f14,15 | sort | uniq -c
 echo "--- Clean Status Codes With More Than One Description (Want 0) ---"
-tail -n +2 "$TEMP" | cut -d',' -f14,15 | sort -u | cut -d',' -f1 | uniq -d | wc -l
+tail -n +2 "$TEMP" | cut -f14,15 | sort -u | cut -f1 | uniq -d | wc -l
 
 echo; echo "--- Distinct Weapon Codes ---"
-awk -F',' 'NR>1 && $6 != "" {print $6}' "$TEMP" | sort -u | wc -l
+awk -F'\t' 'NR>1 && $6 != "" {print $6}' "$TEMP" | sort -u | wc -l
 echo "--- Weapon Codes With More Than One Description (Want 0) ---"
-awk -F',' 'NR>1 && $6 != "" {print $6","$7}' "$TEMP" | sort -u | cut -d',' -f1 | uniq -d | wc -l
+awk -F'\t' 'NR>1 && $6 != "" {print $6"\t"$7}' "$TEMP" | sort -u | cut -f1 | uniq -d | wc -l
 
 echo; echo "--- Distinct Area Names (Want 21) ---"
-tail -n +2 "$TEMP" | cut -d',' -f4 | sort -u | wc -l
+tail -n +2 "$TEMP" | cut -f4 | sort -u | wc -l
 echo "--- Rows Per Area ---"
-tail -n +2 "$TEMP" | cut -d',' -f4 | sort | uniq -c | sort -rn
+tail -n +2 "$TEMP" | cut -f4 | sort | uniq -c | sort -rn
 
 echo; echo "--- Distinct Crime Descriptions ---"
-tail -n +2 "$TEMP" | cut -d',' -f5 | sort -u | wc -l
-echo "--- Crime Descriptions Containing | (commas replaced in 01_clean) ---"
-awk -F',' 'NR>1 && $5 ~ /\|/' "$TEMP" | wc -l
+tail -n +2 "$TEMP" | cut -f5 | sort -u | wc -l
+echo "--- Crime Descriptions Containing Commas (restored in 01_clean) ---"
+awk -F'\t' 'NR>1 && $5 ~ /,/' "$TEMP" | wc -l
 
 echo; echo "--- Cleaning Validation ---"
 if [ "$NUMFIELDS" -eq 15 ] && [ $((ROWS_OUT + ROWS_REJECTED)) -eq "$ROWS_IN" ]; then      #  15 fields and no rows lost
