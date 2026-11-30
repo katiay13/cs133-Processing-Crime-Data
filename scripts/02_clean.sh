@@ -10,11 +10,11 @@ SCRIPT_DIR="$(dirname "$0")"      #  ./scripts
 PROJECT_DIR="$SCRIPT_DIR/.."      #  project folder
 
 #  Data paths
-IN="$PROJECT_DIR/data/interim/01_unquoted_crimes.csv"
-WORK="$PROJECT_DIR/data/interim/work.csv"
-TEMP="$PROJECT_DIR/data/interim/temp.csv"
-BAD_ROWS="$PROJECT_DIR/data/interim/02_invalid_rows_crimes.csv"
-OUT="$PROJECT_DIR/data/interim/02_clean_crimes.csv"
+IN="$PROJECT_DIR/data/interim/01_clean_crimes.tsv"
+WORK="$PROJECT_DIR/data/interim/02_work.tsv"
+TEMP="$PROJECT_DIR/data/interim/02_temp.tsv"
+BAD_ROWS="$PROJECT_DIR/data/interim/02_invalid_rows_crimes.tsv"
+OUT="$PROJECT_DIR/data/interim/02_clean_crimes.tsv"
 
 LOG="$PROJECT_DIR/output/log/"      #  Log path
 
@@ -26,9 +26,9 @@ cp "$IN" "$WORK"
 
 : > "$BAD_ROWS"      #  resets file so displayed unknowns are exclusive to each run
 
-awk -F','  -v BAD_ROWS="$BAD_ROWS" '
+awk -F'\t'  -v BAD_ROWS="$BAD_ROWS" '
 BEGIN {
-	OFS=","
+	OFS="\t"
 	months["jan"]=1;      days_in_month["jan"]=31
 	months["feb"]=2;      days_in_month["feb"]=28
 	months["mar"]=3;      days_in_month["mar"]=31
@@ -77,7 +77,7 @@ if (date[3] ~ DAY_TARGET) {      #  validate day
 }
 
 if (year != "UNKNOWN" && month != "UNKNOWN" && day != "UNKNOWN") {      #  check month lengths and leap years
-	max_days=days_in_month[tolower(date[2])]
+max_days=days_in_month[tolower(date[2])]
 if (month == 2 && ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)){      #  change max day for leap year
 	max_days=29
 }
@@ -90,7 +90,7 @@ if ($3 ~ /^[0-9]+$/ && length($3) <= 4){      #  zero pad time
 	padded_time=$3
 	while (length(padded_time)<4) {
 		padded_time= "0"padded_time
-	}
+		}
 	if (padded_time ~ TIME_TARGET) {      #  validate time
 		time=padded_time
 	}
@@ -101,24 +101,24 @@ clean_desc="UNKNOWN"
 
 if ((toupper($8) in status_desc)) {      #  check for valid status
 	if (toupper($9) == status_desc[toupper($8)]){      #  valid status and description
-		clean_status=toupper($8)
+clean_status=toupper($8)
 		clean_desc=toupper($9)
 	} else if ($9 == "") {      #  if there is a valid status but no description
 		clean_status=toupper($8)
-		clean_desc=status_desc[toupper($8)]
+clean_desc=status_desc[toupper($8)]
 	}
 } else if (toupper($8) == "" && (toupper($9) in status_code)) {      #  if status is blank and there is a valid description
-	clean_status=status_code[toupper($9)]
-	clean_desc=toupper($9)
+		clean_status=status_code[toupper($9)]
+		clean_desc=toupper($9)
 }
 
 issues=""      #  output for log
 separator=""
-if (year == "UNKNOWN")      { issues=issues separator "YEAR_UNKNOWN"; separator="|" }
-if (month == "UNKNOWN")      { issues=issues separator "MONTH_UNKNOWN"; separator="|" }
-if (day == "UNKNOWN")      { issues=issues separator "DAY_UNKNOWN"; separator="|" }
-if (time == "UNKNOWN")      { issues=issues separator "TIME_UNKNOWN"; separator="|" }
-if (clean_status == "CC")      { issues=issues separator "STATUS_UNKNOWN"; separator="|" }
+if (year == "UNKNOWN")      { issues=issues separator "YEAR_UNKNOWN"; separator="," }
+if (month == "UNKNOWN")      { issues=issues separator "MONTH_UNKNOWN"; separator="," }
+if (day == "UNKNOWN")      { issues=issues separator "DAY_UNKNOWN"; separator="," }
+if (time == "UNKNOWN")      { issues=issues separator "TIME_UNKNOWN"; separator="," }
+if (clean_status == "CC")      { issues=issues separator "STATUS_UNKNOWN"; separator="," }
 
 print $0, year, month, day, time, clean_status, clean_desc
 
@@ -126,9 +126,9 @@ if (issues != "")      {print $0, year, month, day, time, clean_status, clean_de
 
 } ' "$WORK" > "$TEMP"
 
-NUMFIELDS=$(awk -F',' '{print NF}' "$TEMP" | sort -u)
+NUMFIELDS=$(awk -F'\t' '{print NF}' "$TEMP" | sort -u)
 echo "--- Distinct Field Counts (Want 15) ---"
-awk -F',' '{print NF}' "$TEMP" | sort | uniq -c
+awk -F'\t' '{print NF}' "$TEMP" | sort | uniq -c
 
 if [ "$NUMFIELDS" -eq 15 ]; then      #  validate for correct number of fields
 	echo "PASS"
@@ -149,11 +149,11 @@ echo "Rows with an unknown date, time, or status: $ROWS_BAD"
 echo; echo "--- Rows with issues (DR_NO: Issues)---"
 if [ "$ROWS_BAD" -gt 0 ]; then
 	if [ "$ROWS_BAD" -gt 10 ]; then
-		awk -F"," 'NR>1 {print $1": "$NF}' "$BAD_ROWS" | head -10 || true
+		awk -F"\t" 'NR>1 {print $1": "$NF}' "$BAD_ROWS" | head -10 || true
 		echo "..."
 		echo "+$((ROWS_BAD-10)) more"
 	else
-		awk -F"," 'NR>1 {print $1": "$NF}' "$BAD_ROWS"
+		awk -F"\t" 'NR>1 {print $1": "$NF}' "$BAD_ROWS"
 	fi
 else
 	echo "No rows with unknown date, time, or issues"
@@ -163,7 +163,7 @@ fi
 } > "$LOG/02_clean.log" 2>> "$LOG/err.log"
 
 if [ "$RESULT" =  "PASS" ]; then     
-	echo "Cleaning part 2 done. See $OUT"
+echo "Cleaning part 2 done. See $OUT"
 else
 	echo "Error. See ${LOG}err.log"
 	exit 1
