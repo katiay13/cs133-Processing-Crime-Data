@@ -6,6 +6,19 @@ PASS
 Total rows: 1001929
 Rows with an unknown date, time, or status: 7
 
+--- Rows with padded times added ---
+0
+--- Rows with unknown year ---
+0
+--- Rows with unknown month ---
+0
+--- Rows with unknown day ---
+0
+--- Rows with unknown time ---
+0
+--- Rows with unknown status ---
+7
+
 --- Rows with issues (DR_NO: Issues)---
 220125552: STATUS_UNKNOWN
 220126119: STATUS_UNKNOWN

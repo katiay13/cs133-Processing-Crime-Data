@@ -18,6 +18,8 @@ OUT="$PROJECT_DIR/data/interim/02_clean_crimes.tsv"
 
 LOG="$PROJECT_DIR/output/log/"      #  Log path
 
+mkdir -p "$PROJECT_DIR/data/raw" "$PROJECT_DIR/data/interim" "$PROJECT_DIR/data/processed" "$LOG"      #  create directories
+
 RESULT=FAIL
 
 {
@@ -53,8 +55,7 @@ status_desc["JO"]="JUV OTHER";      status_code["JUV OTHER"]="JO";
 
 NR == 1 {
 print $0, "YEAR OCC", "MONTH OCC", "DAY OCC", "CLEAN TIME OCC", "CLEAN STATUS", "CLEAN STATUS DESC"
-print $0, "YEAR OCC", "MONTH OCC", "DAY OCC", "CLEAN TIME OCC", "CLEAN STATUS", "CLEAN STATUS DESC", "ISSUES" > BAD_ROWS
-
+print $0, "YEAR OCC", "MONTH OCC", "DAY OCC", "CLEAN TIME OCC", "CLEAN STATUS", "CLEAN STATUS DESC", "ZERO PADDED TIME", "ISSUES" > BAD_ROWS
 next
 }
 
@@ -86,6 +87,7 @@ if (month == 2 && ((year % 4 == 0 && year % 100 != 0) || year % 400 == 0)){     
 	}
 }
 
+zero_padded_time=""
 if ($3 ~ /^[0-9]+$/ && length($3) <= 4){      #  zero pad time
 	padded_time=$3
 	while (length(padded_time)<4) {
@@ -93,6 +95,9 @@ if ($3 ~ /^[0-9]+$/ && length($3) <= 4){      #  zero pad time
 		}
 	if (padded_time ~ TIME_TARGET) {      #  validate time
 		time=padded_time
+		if (length($3) < 4) {
+			zero_padded_time = $3
+		}
 	}
 }
 
@@ -122,7 +127,7 @@ if (clean_status == "CC")      { issues=issues separator "STATUS_UNKNOWN"; separ
 
 print $0, year, month, day, time, clean_status, clean_desc
 
-if (issues != "")      {print $0, year, month, day, time, clean_status, clean_desc, issues >> BAD_ROWS} 
+if (issues != "" || zero_padded_time !="" )      {print $0, year, month, day, time, clean_status, clean_desc, zero_padded_time, issues >> BAD_ROWS} 
 
 } ' "$WORK" > "$TEMP"
 
@@ -142,18 +147,38 @@ fi
 
 echo; echo "--- Diagnostics ---"
 ROWS_IN=$(awk 'END{print NR-1}' "$IN")
-ROWS_BAD=$(awk 'END{print NR-1}' "$BAD_ROWS")
+ROWS_BAD=$(awk -F'\t' 'NR>1 && $NF != "" {count++} END{print count+0}' "$BAD_ROWS")
 echo "Total rows: $ROWS_IN"
 echo "Rows with an unknown date, time, or status: $ROWS_BAD"
+
+ROWS_PADDED_TIME=$(awk -F'\t' 'NR>1 && $26 != "" {count++} END{print count+0}' "$BAD_ROWS")
+COUNT_UNKNOWN_YEAR=$(awk -F'\t' 'NR>1 && $10 == "UNKNOWN" {count++} END{print count+0}' "$OUT")
+COUNT_UNKNOWN_MONTH=$(awk -F'\t' 'NR>1 && $11 == "UNKNOWN" {count++} END{print count+0}' "$OUT")
+COUNT_UNKNOWN_DAY=$(awk -F'\t' 'NR>1 && $12 == "UNKNOWN" {count++} END{print count+0}' "$OUT")
+COUNT_UNKNOWN_TIME=$(awk -F'\t' 'NR>1 && $13 == "UNKNOWN" {count++} END{print count+0}' "$OUT")
+COUNT_UNKNOWN_STATUS=$(awk -F'\t' 'NR>1 && $15 == "UNKNOWN" {count++} END{print count+0}' "$OUT")
+
+echo; echo "--- Rows with padded times added ---"
+echo "$ROWS_PADDED_TIME"
+echo "--- Rows with unknown year ---"
+echo "$COUNT_UNKNOWN_YEAR"
+echo "--- Rows with unknown month ---"
+echo "$COUNT_UNKNOWN_MONTH"
+echo "--- Rows with unknown day ---"
+echo "$COUNT_UNKNOWN_DAY"
+echo "--- Rows with unknown time ---"
+echo "$COUNT_UNKNOWN_TIME"
+echo "--- Rows with unknown status ---"
+echo "$COUNT_UNKNOWN_STATUS"
 
 echo; echo "--- Rows with issues (DR_NO: Issues)---"
 if [ "$ROWS_BAD" -gt 0 ]; then
 	if [ "$ROWS_BAD" -gt 10 ]; then
-		awk -F"\t" 'NR>1 {print $1": "$NF}' "$BAD_ROWS" | head -10 || true
+		awk -F"\t" 'NR>1 && $NF != "" {print $1": "$NF}' "$BAD_ROWS" | head -10 || true
 		echo "..."
 		echo "+$((ROWS_BAD-10)) more"
 	else
-		awk -F"\t" 'NR>1 {print $1": "$NF}' "$BAD_ROWS"
+		awk -F"\t" 'NR>1 && $NF != "" {print $1": "$NF}' "$BAD_ROWS"
 	fi
 else
 	echo "No rows with unknown date, time, or issues"

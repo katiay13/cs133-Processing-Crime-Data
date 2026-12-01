@@ -17,6 +17,7 @@ NOCR="$PROJECT_DIR/data/interim/01_crimes_no_cr.csv"
 WORK="$PROJECT_DIR/data/interim/01_work.csv"
 TEMP="$PROJECT_DIR/data/interim/01_temp.csv"
 TEMPTSV="$PROJECT_DIR/data/interim/01_temp.tsv"
+REJECTED="$PROJECT_DIR/data/interim/01_rejected_crimes.tsv"
 DUPLICATES="$PROJECT_DIR/data/interim/01_duplicate_crimes.tsv"
 
 OUT="$PROJECT_DIR/data/interim/01_clean_crimes.tsv"
@@ -30,7 +31,7 @@ mv "$PROJECT_DIR/data/crimes.csv" "$RAW"      #  moves dataset into raw director
 fi
 
 if [ ! -f "$RAW" ]; then 
-echo "Error. Missing Raw file, put crimes.csv in data/raw" >&2
+echo "Error. Missing Raw file, put crimes.csv in data/raw" | tee -a "$LOG/err.log" >&2
 exit 1
 fi
 
@@ -43,9 +44,11 @@ RESULT=FAIL
 HAS_PIPES=$(grep -c '|' "$RAW" || true)
 HAS_ESCAPED_QUOTES=$(grep -c '""' "$RAW" || true)
 HAS_TABS=$(grep -c "$DELIMITER"  "$RAW" || true)
+HAS_CARRIAGE_RETURNS=$(grep -c '\r' "$RAW" || true)
+HAS_LEADING_QUOTES=$(grep -c "'" "$RAW" || true)
 
 if [ "$HAS_PIPES" -ne 0 ] || [ "$HAS_ESCAPED_QUOTES" -ne 0 ] || [ "$HAS_TABS" -ne 0 ]; then
-	echo "Error: Raw File contains |, tabs, or \"\", ensure the raw file doesn’t contain these " >&2
+	echo "Error: Raw File contains |, tabs, or \"\", ensure the raw file doesn’t contain these " | tee -a "$LOG/err.log" >&2
 exit 1
 fi
 
@@ -58,6 +61,13 @@ echo '--- Lines Containing Escaped Quotes ("") ---'
 echo "$HAS_ESCAPED_QUOTES"    #  check for escaped double quotes
 echo '--- Lines Containing Tabs ---'
 echo "$HAS_TABS"   #  check for tabs
+
+
+echo '--- Removed Lines that Contained Carriage Returns ---'
+echo "$HAS_CARRIAGE_RETURNS"   #  check for tabs
+echo "--- Removed Lines that Contained Leading quotes (') ---"
+echo "$HAS_LEADING_QUOTES"   #  check for tabs
+
 
 tr -d '\r' < "$RAW" > "$NOCR"      #  remove carriage return
 mv "$NOCR" "$WORK"      #  move non carriage return to working dataset
@@ -78,8 +88,18 @@ sed -E "s/(^|,)'/\1/g" "$TEMP" > "$WORK"      #  removes leading single quotes
 tr ',' '\t' < "$WORK" | tr '|' ',' > "$TSV"
 CONVERTED_FIELDS=$(awk -F'\t' '{print NF}' "$TSV" | sort -u)
 
-awk -F'\t' -v DUPLICATES="$DUPLICATES" '
-NR == 1 {print; print $0 "\tKEPT_DR_NO" > DUPLICATES; next}
+awk -F'\t' -v OFS='\t' -v DUPLICATES="$DUPLICATES" -v REJECTED="$REJECTED" '
+NR == 1 {
+print; print $0 "\tKEPT_DR_NO" > DUPLICATES
+print "LINE", "FIELDS", "ROW" > REJECTED
+next
+}
+
+NF != 28 {      #  wrong field count means shifted columns, move row out
+print NR, NF, $0 > REJECTED
+next
+}
+
 {
 	dupe_row=substr($0, index($0, "\t") + 1)
 	if (dupe_row in seen) {
