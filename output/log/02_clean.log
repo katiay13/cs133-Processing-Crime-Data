@@ -1,9 +1,9 @@
 --- Distinct Field Counts (Want 15) ---
-1004895 15
+1001930 15
 PASS
 
 --- Diagnostics ---
-Total rows: 1004894
+Total rows: 1001929
 Rows with an unknown date, time, or status: 7
 
 --- Rows with issues (DR_NO: Issues)---
