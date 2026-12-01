@@ -44,7 +44,7 @@ RESULT=FAIL
 HAS_PIPES=$(grep -c '|' "$RAW" || true)
 HAS_ESCAPED_QUOTES=$(grep -c '""' "$RAW" || true)
 HAS_TABS=$(grep -c "$DELIMITER"  "$RAW" || true)
-HAS_CARRIAGE_RETURNS=$(grep -c '\r' "$RAW" || true)
+HAS_CARRIAGE_RETURNS=$(grep -c $'\r' "$RAW" || true)
 HAS_LEADING_QUOTES=$(grep -c "'" "$RAW" || true)
 
 if [ "$HAS_PIPES" -ne 0 ] || [ "$HAS_ESCAPED_QUOTES" -ne 0 ] || [ "$HAS_TABS" -ne 0 ]; then
