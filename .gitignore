@@ -5,4 +5,6 @@ data/
 .DS_Store
 Thumbs.db
 
+# Generated output
 output/log/err.log
+output/analysis/
