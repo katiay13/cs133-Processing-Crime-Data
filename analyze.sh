@@ -7,7 +7,7 @@ set -euo pipefail
 export LC_ALL=C
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INPUT="${1:-$PROJECT_DIR/data/interim/03_clean_crimes.csv}"
+INPUT="${1:-$PROJECT_DIR/data/interim/03_clean_crimes.tsv}"
 OUT_DIR="${2:-$PROJECT_DIR/output/analysis}"
 
 if [[ ! -s "$INPUT" || ! -r "$INPUT" ]]; then
@@ -18,13 +18,13 @@ mkdir -p "$OUT_DIR"
 TEMP_DIR="$(mktemp -d "$OUT_DIR/.analyze.XXXXXX")"
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
-# 03_clean.sh removes/normalizes embedded commas before this stage.
+# Input is tab separated (01_clean.sh converts to TSV)
 # Do not use awk -F, directly on the original 28-column quoted CSV.
 # Check the complete column order so later changes cannot silently shift counts.
-awk -F',' -v bad="$TEMP_DIR/rejected_rows.tsv" '
+awk -F'\t' -v bad="$TEMP_DIR/rejected_rows.tsv" '
 BEGIN {
     OFS="\t"
-    expected="DR_NO,DATE OCC,TIME OCC,AREA NAME,Crm Cd Desc,Weapon Used Cd,Weapon Desc,Status,Status Desc,YEAR OCC,MONTH OCC,DAY OCC,CLEAN TIME OCC,CLEAN STATUS,CLEAN STATUS DESC"
+    expected="DR_NO\tDATE OCC\tTIME OCC\tAREA NAME\tCrm Cd Desc\tWeapon Used Cd\tWeapon Desc\tStatus\tStatus Desc\tYEAR OCC\tMONTH OCC\tDAY OCC\tCLEAN TIME OCC\tCLEAN STATUS\tCLEAN STATUS DESC"
     print "SOURCE_LINE", "DR_NO", "FIELD_COUNT", "ISSUE" > bad
 }
 NR == 1 {
@@ -47,7 +47,7 @@ NR == 1 {
 ' "$INPUT" > "$TEMP_DIR/validated.csv"
 
 # Q1. Reported crime records by occurrence year, with previous-year change.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "YEAR", "CRIME_COUNT", "CHANGE_FROM_PREVIOUS_YEAR_PCT" }
 NR > 1 && $10 ~ /^202[0-3]$/ { count[$10]++ }
 END {
@@ -62,14 +62,14 @@ END {
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/yearly.tsv"
 
 # Q2. Calendar-month totals aggregated across the four analysis years.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "MONTH", "CRIME_COUNT" }
 NR>1 && $10 ~ /^202[0-3]$/ && $11 ~ /^(0?[1-9]|1[0-2])$/ { count[$11+0]++ }
 END { for (m=1; m<=12; m++) printf "%02d\t%d\n", m, count[m]+0 }
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/monthly.tsv"
 
 # Q2b. Separate chronological month-by-month data to identify specific peaks.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "YEAR", "MONTH", "CRIME_COUNT" }
 NR>1 && $10 ~ /^202[0-3]$/ && $11 ~ /^(0?[1-9]|1[0-2])$/ {
     count[($10+0) SUBSEP ($11+0)]++
@@ -82,7 +82,7 @@ END {
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/year_month.tsv"
 
 # Q3. Time-of-occurrence distribution by hour, using CLEAN TIME OCC (HHMM).
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "HOUR", "CRIME_COUNT" }
 NR>1 && $10 ~ /^202[0-3]$/ && $13 ~ /^([01][0-9]|2[0-3])[0-5][0-9]$/ {
     count[substr($13,1,2)+0]++
@@ -91,7 +91,7 @@ END { for (h=0; h<24; h++) printf "%02d\t%d\n", h, count[h]+0 }
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/hourly.tsv"
 
 # Q4. Top 10 LAPD police areas (not a neighborhood-adjusted risk ranking).
-awk -F',' '
+awk -F'\t' '
 NR>1 && $10 ~ /^202[0-3]$/ && $4!="" && $4!="UNKNOWN" { count[$4]++ }
 END { for (a in count) printf "%s\t%d\n", a, count[a] }
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/areas_unsorted.tsv"
@@ -102,7 +102,7 @@ END { for (a in count) printf "%s\t%d\n", a, count[a] }
 } > "$TEMP_DIR/top_areas.tsv"
 
 # Q5. Most frequently reported crime descriptions.
-awk -F',' '
+awk -F'\t' '
 NR>1 && $10 ~ /^202[0-3]$/ && $5!="" && $5!="UNKNOWN" { count[$5]++ }
 END { for (crime in count) printf "%s\t%d\n", crime, count[crime] }
 ' "$TEMP_DIR/validated.csv" > "$TEMP_DIR/types_unsorted.tsv"
@@ -114,7 +114,7 @@ END { for (crime in count) printf "%s\t%d\n", crime, count[crime] }
 # Q6. Compare areas: weapon-code presence and arrest statuses AA/JA.
 # A weapon code may describe bodily force; a blank may mean unknown, not no weapon.
 # Arrest recorded is NOT the same as case solved / convicted.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t" }
 NR>1 && $10 ~ /^202[0-3]$/ && $4!="" && $4!="UNKNOWN" {
     a=$4; total[a]++
@@ -140,7 +140,7 @@ END {
 
 # Q7. Peak reported hour within each of the top 10 areas. Only valid HHMM used.
 # For ties, the earlier hour wins. If no valid times, PEAK_HOUR is N/A.
-awk -F',' '
+awk -F'\t' '
 FNR==NR {
     if (FNR>1) {
         split($0, field, "\t")
@@ -169,7 +169,7 @@ END {
 
 # Q8. Normalize status labels for a concise frequency table. CC and UNK are
 # unknown labels, not statuses that should be counted as resolved cases.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "CLEAN_STATUS", "MEANING", "CRIME_COUNT" }
 NR>1 && $10 ~ /^202[0-3]$/ { count[$14]++ }
 END {
@@ -190,7 +190,7 @@ END {
 
 # Audit counts / denominators, including anomalies still present in the
 # provided teammate scripts. This does NOT deduplicate or reject bad IDs.
-awk -F',' '
+awk -F'\t' '
 BEGIN { OFS="\t"; print "METRIC", "COUNT" }
 NR>1 {
     valid++
