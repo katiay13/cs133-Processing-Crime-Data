@@ -1,0 +1,22 @@
+--- Existing | Characters ---
+0
+--- Lines Containing Escaped Quotes ("") ---
+0
+--- Lines Containing Tabs ---
+0
+--- Removed Lines that Contained Carriage Returns ---
+1004894
+--- Removed Lines that Contained Leading quotes (') ---
+4639
+Total rows: 1004894
+Rows Kept: 1001929
+Rows with duplicate report: 2965
+--- Lines Still Containing Quotes ---
+0
+--- Lines Still Containing Pipes |  ---
+0
+--- Distinct Field Counts (Want 9) ---
+1001930 9
+
+--- Cleaning Validation ---
+PASS
