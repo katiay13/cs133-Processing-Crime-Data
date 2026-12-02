@@ -1,0 +1,202 @@
+====================================================================================
+Data Dictionary of LAPD Crime Data
+====================================================================================
+Source: LAPD via https://catalog.data.gov/dataset/crime-data-from-2020-to-present
+Source with additional information: https://data.lacity.org/Public-Safety/Crime-Data-from-2020-to-2024/2nrs-mtv8/about_data 
+Format: CSV, comma-delimited, with some quoted fields, 1 header row
+Records: 1,004,894 (excluding header)
+Fields: 28
+One row: one reported crime incident
+
+Meaning => what the field represents
+Type    => data type (+ format)
+Example => Real value from raw dataset
+Missing => Number of missing values
+
+------------------------------------------------------------------------------------
+## 1. DR_NO
+    Meaning: Divison of Records number. A unique ID for each crime report.
+    Type: Integer (9 digits)
+    Example: 211507896
+    Missing: 0
+
+## 2. Date Rptd
+    Meaning: Date the crime was reported
+    Type: Text date, format: "YYYY Month DD hh:mm::ss AM/PM"
+    Example: "2021 Apr 11 12:00:00 AM"
+    Missing: 0
+
+## 3. DATE OCC
+    Meaning: Date the crime occurred
+    Type: Text date, format: "YYYY Month DD hh:mm:ss AM/PM"
+    Example: "2020 Nov 07 12:00:00 AM"
+    Missing: 0
+
+## 4. TIME OCC
+    Meaning: Time the date occurred
+    Type: Integer (4 digits), format: hhmm
+    Example: 0845
+    Missing: 0
+
+## 5. AREA
+    Meaning: Geographic area number
+    Type: Integer (numbered 1-21)
+    Example: 15
+    Missing: 0
+
+## 6. AREA NAME
+    Meaning: Name of geographic area
+    Type: Text
+    Example: "N Hollywood"
+    Missing: 0
+
+## 7. Rpt Dist No
+    Meaning: District Number, a code that represents sub-area within geographic area
+    Type: Integer (4 digits)
+    Example: 1502
+    Missing: 0
+
+## 8. Part 1-2
+    Meaning: Unknown
+    Type: Integer
+    Example: 2
+    Missing: 0
+
+## 9. Crm Cd
+    Meaning: Code for crime committed
+    Type: Integer
+    Example: 354
+    Missing: 0
+
+## 10. Crm Cd Desc
+    Meaning: Crime code description
+    Type: Text
+    Example: "THEFT OF IDENTITY"
+    Missing: 0
+
+## 11. Mocodes
+    Meaning: Modus Operandi, supsect's activites during crime
+    Type: Text or Integer
+    Example: 0377
+    Missing: 151598
+
+## 12. Vict Age
+    Meaning: Victim's age
+    Type: Integer
+    Example: 31
+    Missing: 0
+
+## 13. Vict Sex
+    Meaning: Victim's sex
+    Type: Text, format: F-Female, M-Male, X-Unkown
+    Example: M
+    Missing: 144631
+
+## 14. Vict Descent
+    Meaning: Descent code
+    Type: Text, format:
+        A-Other Asian
+        B-Black
+        C-Chinese
+        D-Cambodian
+        F-Filipino
+        G-Guamanian
+        H-Hispanic/Latin/Mexican
+        I-American Indian/Alaskan Native
+        J-Japanese
+        K-Korean
+        L-Laotian
+        O-Other
+        P-Pacific Islander
+        S-Samoan
+        U-Hawaiian
+        V-Vietnamese
+        W-White
+        X-Unknown
+        Z-Asian Indian
+    Example: H
+    Missing: 144643
+
+## 15. Premis Cd
+    Meaning: Premise code, the structure/vehicle/location where crime took place
+    Type: Integer
+    Example: 501
+    Missing: 16
+
+## 16. Premis Desc
+    Meaning: Premise code description
+    Type: Text
+    Example: "SINGLE FAMILY DWELLING"
+    Missing: 588
+
+## 17. Weapon Used Cd
+    Meaning: Weapon used code
+    Type: Integer
+    Example: 200
+    Missing: 677678
+
+## 18. Weapon Desc
+    Meaning: Weapon used description
+    Type: Text
+    Example: "KNIFE WITH BLADE 6INCHES OR LESS"
+    Missing: 677678
+
+## 19. Status
+    Meaning: Status of the case
+    Type: Text
+    Example: "IC"
+    Missing: 1
+
+## 20. Status Desc
+    Meaning: Status description
+    Type: Text
+    Example: "Invest Cont"
+    Missing: 0
+
+## 21. Crm Cd 1
+    Meaning: Crime Code 1, indicates crime committed
+    Type: Integer
+    Example: 354
+    Missing: 11
+
+## 22. Crm Cd 2
+    Meaning: Additional crime code, less serious than Crm Cd 1
+    Type: Integer
+    Example: 860
+    Missing: 935740
+
+## 23. Crm Cd 3
+    Meaning: Additional crime code, less serious than Crm Cd 1
+    Type: Integer
+    Example: 998
+    Missing: 1002579
+
+## 24. Crm Cd 4
+    Meaning: Additional crime code, less serious than Crm Cd 1
+    Type: Integer
+    Example: 998
+    Missing: 1004830
+
+## 25. LOCATION
+    Meaning: Street address of crime (roundest to nearest block)
+    Type: Text
+    Example: "7800    BEEMAN"
+    Missing: 0
+
+## 26. Cross Street
+    Meaning: Cross street of rounded address
+    Type: Text
+    Example: "N  GAULT"
+    Missing: 850666
+
+## 27. LAT
+    Meaning: Latitude
+    Type: Decimal
+    Example: 34.2124
+    Missing: 0
+
+## 28. LON
+    Meaning: Longtitude
+    Type: Decimal
+    Example: -118.4092
+    Missing: 0
