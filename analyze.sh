@@ -7,7 +7,7 @@ set -euo pipefail
 export LC_ALL=C
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-INPUT="${1:-$PROJECT_DIR/data/interim/03_clean_crimes.tsv}"
+INPUT="${1:-$PROJECT_DIR/data/processed/03_clean_crimes.tsv}"
 OUT_DIR="${2:-$PROJECT_DIR/output/analysis}"
 
 if [[ ! -s "$INPUT" || ! -r "$INPUT" ]]; then
@@ -254,4 +254,4 @@ for name in yearly monthly year_month hourly top_areas top_crime_types \
 done
 printf 'Analysis complete: %s\n' "$OUT_DIR"
 printf 'Input records: %d; malformed rows: %d\n' "$TOTAL" "$REJECTED"
-printf 'Reminder: duplicate-like records and short DR_NOs are not yet filtered by upstream scripts.\n'
+printf 'Reminder: short DR_NOs are not yet filtered by upstream scripts.\n'

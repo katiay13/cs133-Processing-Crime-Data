@@ -1,0 +1,78 @@
+--- Distinct Field Counts (Want 15) ---
+1001930 15
+
+--- Diagnostics ---
+Total rows: 1001929
+Rows kept: 1001929
+Rows removed for wrong field count: 0
+Rows flagged (kept, see 03_flagged_rows_crimes.tsv): 8705
+
+--- Issue Counts ---
+SPACES_FIXED: 8705
+STATUS_UNEXPECTED: 0
+WEAPON_MISMATCH: 0
+WEAPON_CODE_NOT_NUMERIC: 0
+AREA_BLANK: 0
+CRIME_DESC_BLANK: 0
+
+--- Rows with issues (DR_NO: Issues) ---
+201404274: SPACES_FIXED
+201318581: SPACES_FIXED
+211015836: SPACES_FIXED
+201604833: SPACES_FIXED
+202117111: SPACES_FIXED
+202106277: SPACES_FIXED
+201612609: SPACES_FIXED
+201514086: SPACES_FIXED
+201514586: SPACES_FIXED
+201612434: SPACES_FIXED
+...
++8695 more
+
+--- Clean Status Codes From 02_clean (Count, Code, Description) ---
+86789 AA	ADULT ARREST
+109650 AO	ADULT OTHER
+   7 CC	UNKNOWN
+800344 IC	INVEST CONT
+3267 JA	JUV ARREST
+1872 JO	JUV OTHER
+--- Clean Status Codes With More Than One Description (Want 0) ---
+       0
+
+--- Distinct Weapon Codes ---
+      79
+--- Weapon Codes With More Than One Description (Want 0) ---
+       0
+
+--- Distinct Area Names (Want 21) ---
+      21
+--- Rows Per Area ---
+69370 Central
+61582 77th Street
+59260 Pacific
+57285 Southwest
+52311 Hollywood
+50998 N Hollywood
+49977 Olympic
+49773 Southeast
+49010 Newton
+48090 Wilshire
+46689 Rampart
+45631 West LA
+42843 Northeast
+42786 Van Nuys
+42062 West Valley
+41605 Devonshire
+41283 Topanga
+41206 Harbor
+40193 Mission
+36965 Hollenbeck
+33010 Foothill
+
+--- Distinct Crime Descriptions ---
+     140
+--- Crime Descriptions Containing Commas (restored in 01_clean) ---
+  188897
+
+--- Cleaning Validation ---
+PASS

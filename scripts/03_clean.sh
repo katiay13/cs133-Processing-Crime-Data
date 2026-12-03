@@ -15,7 +15,7 @@ IN="$PROJECT_DIR/data/interim/02_clean_crimes.tsv"
 TEMP="$PROJECT_DIR/data/interim/03_temp.tsv"
 FLAGGED="$PROJECT_DIR/data/interim/03_flagged_rows_crimes.tsv"
 REJECTED="$PROJECT_DIR/data/interim/03_rejected_rows_crimes.tsv"
-OUT="$PROJECT_DIR/data/interim/03_clean_crimes.tsv"
+OUT="$PROJECT_DIR/data/processed/03_clean_crimes.tsv"
 
 LOG="$PROJECT_DIR/output/log/"      #  Log path
 
