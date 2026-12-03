@@ -14,7 +14,7 @@ REPORT="$OUT/inspection.txt"
 
 # check that dataset exists
 if [[ ! -r "$RAW" ]]; then
-    echo "Error - missing $RAW" >&2
+    echo "Error - missing or unreadable $RAW" >&2
     exit 1
 fi
 mkdir -p "$OUT"
@@ -143,18 +143,6 @@ pair_diff() {
                 printf "%-3d %-15s %9d %9d %9d %s\n", i, name[i], missing[i], num[i], text[i], substr(example[i], 1, 30)
         }' "$TSV"
 
-    echo "--- fields starting with ' (count, column) ---"
-    awk -F'\t' -v n="$EXPECTED_FIELDS" -v q="'" '
-        NR == 1 { for (i = 1; i <= n; i++) name[i] = $i; next }   # save column names
-        {
-            for (i=1; i <= n; i++)
-                if (substr($i, 1, 1) == q) { count[i]++; total++ }  # first char is single quote
-        } END {
-            for (i=1; i <= n; i++)
-                if (count[i] > 0) print count[i] "\t" name[i]
-            print total + 0 " fields start with " q
-        }' "$TSV"
-
     echo "--- Crm Cd 3 values that are not blank and not numeric (line, DR_NO, Crm Cd 1-4) ---"
     awk -F'\t' '
         NR > 1 && $23 !~ /^ *$/ && $23 !~ /^-?[0-9]+(\.[0-9]+)?$/ {                 # not missing and not a number
@@ -213,12 +201,27 @@ pair_diff() {
     echo "--- Weapon Used Cd codes with more than one Weapon Desc ---"
     pair_diff 17 18
 
+    echo "--- Premis Cd codes with more than one Premis Desc ---"
+    pair_diff 15 16
+
     echo "--- Weapon Used Cd + Weapon Desc: rows where only one is blank ---"
     awk -F'\t' '
         NR > 1 && $17 ~ /^ *$/ && $18 !~ /^ *$/ { code_only++ }     # code blank
         NR > 1 && $17 !~ /^ *$/ && $18 ~ /^ *$/ { desc_only++ }     # desc blank
         END { print code_only + 0 " code blank only, " desc_only + 0 " desc blank only" }
     ' "$TSV"
+
+    echo "--- fields starting with ' (count, column) ---"
+    awk -F'\t' -v n="$EXPECTED_FIELDS" -v q="'" '
+        NR == 1 { for (i = 1; i <= n; i++) name[i] = $i; next }   # save column names
+        {
+            for (i=1; i <= n; i++)
+                if (substr($i, 1, 1) == q) { count[i]++; total++ }  # first char is single quote
+        } END {
+            for (i=1; i <= n; i++)
+                if (count[i] > 0) print count[i] "\t" name[i]
+            print total + 0 " fields start with " q
+        }' "$TSV"
 
     echo "--- extra spaces per column ---"
     awk -F'\t' -v n="$EXPECTED_FIELDS" '
@@ -277,6 +280,26 @@ pair_diff() {
         }
         END { print bad + 0 " impossible times" }
     ' "$TSV"
+
+    section "OUTLIERS & SUSPICIOUS VALUES"
+
+    echo "--- TIME OCC most common values (count, time, top 10) ---"
+    tail -n +2 "$TSV" | cut -f4 | sort | uniq -c | sort -rn | awk 'NR <= 10'
+
+    echo "--- Vict Age range (min, max, zero or negative, over 100) ---"
+    awk -F'\t' '
+        NR > 1 {
+            if (min == "" || $12 + 0 < min) min = $12 + 0
+            if ($12 + 0 > max) max = $12 + 0
+            if ($12 + 0 <= 0) zero++                        # zero or negative age
+            if ($12 + 0 > 100) old++
+        } END {
+            print "min " min ", max " max ", <= 0: " zero + 0 ", > 100: " old + 0
+        }' "$TSV"
+
+        echo "--- LAT or LON equal to 0 (missing location) ---"
+        awk -F'\t' 'NR > 1 && ($27 + 0 == 0 || $28 + 0 == 0) { n++ }
+            END { print n + 0 }' "$TSV"
 
 } > "$REPORT"
 

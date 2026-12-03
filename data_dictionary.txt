@@ -15,32 +15,32 @@ Missing => Number of missing values
 
 ------------------------------------------------------------------------------------
 ## 1. DR_NO
-    Meaning: Divison of Records number. A unique ID for each crime report.
+    Meaning: Division of Records number. A unique ID for each crime report.
     Type: Integer (9 digits)
     Example: 211507896
     Missing: 0
 
 ## 2. Date Rptd
     Meaning: Date the crime was reported
-    Type: Text date, format: "YYYY Month DD hh:mm::ss AM/PM"
+    Type: Text date, format: "YYYY Mon DD hh:mm:ss AM/PM"
     Example: "2021 Apr 11 12:00:00 AM"
     Missing: 0
 
 ## 3. DATE OCC
     Meaning: Date the crime occurred
-    Type: Text date, format: "YYYY Month DD hh:mm:ss AM/PM"
+    Type: Text date, format: "YYYY Mon DD hh:mm:ss AM/PM"
     Example: "2020 Nov 07 12:00:00 AM"
     Missing: 0
 
 ## 4. TIME OCC
-    Meaning: Time the date occurred
+    Meaning: Time the crime occurred
     Type: Integer (4 digits), format: hhmm
     Example: 0845
     Missing: 0
 
 ## 5. AREA
     Meaning: Geographic area number
-    Type: Integer (numbered 1-21)
+    Type: Integer (2 digits and zero padded (01-21))
     Example: 15
     Missing: 0
 
@@ -75,7 +75,7 @@ Missing => Number of missing values
     Missing: 0
 
 ## 11. Mocodes
-    Meaning: Modus Operandi, supsect's activites during crime
+    Meaning: Modus Operandi, supsect's activities during crime
     Type: Text or Integer
     Example: 0377
     Missing: 151598
@@ -88,7 +88,7 @@ Missing => Number of missing values
 
 ## 13. Vict Sex
     Meaning: Victim's sex
-    Type: Text, format: F-Female, M-Male, X-Unkown
+    Type: Text, format: F-Female, M-Male, X-Unknown
     Example: M
     Missing: 144631
 
@@ -178,7 +178,7 @@ Missing => Number of missing values
     Missing: 1004830
 
 ## 25. LOCATION
-    Meaning: Street address of crime (roundest to nearest block)
+    Meaning: Street address of crime (rounded to nearest block)
     Type: Text
     Example: "7800    BEEMAN"
     Missing: 0

@@ -75,8 +75,6 @@ All rows have 28 fields.
 26  Cross Street       850666        32    154196 N  GAULT
 27  LAT                     0   1004894         0 34.2124
 28  LON                     0   1004894         0 -118.4092
---- fields starting with ' (count, column) ---
-0 fields start with '
 --- Crm Cd 3 values that are not blank and not numeric (line, DR_NO, Crm Cd 1-4) ---
 line 6362: 202015834	[210]	[998]	[202 Mar 14 12:00:00 AM]	[]
 
@@ -153,8 +151,12 @@ line 876946: [2401]
 codes with more than one name: 0
 --- Weapon Used Cd codes with more than one Weapon Desc ---
 codes with more than one name: 0
+--- Premis Cd codes with more than one Premis Desc ---
+codes with more than one name: 0
 --- Weapon Used Cd + Weapon Desc: rows where only one is blank ---
 0 code blank only, 0 desc blank only
+--- fields starting with ' (count, column) ---
+0 fields start with '
 --- extra spaces per column ---
 #   COLUMN            LEADING  TRAILING    DOUBLE
 1   DR_NO                   0         0         0
@@ -228,3 +230,20 @@ Sep	1	30
 1004894 0000
 --- TIME OCC impossible times (hour > 23 or minute > 59) ---
 0 impossible times
+
+~~~ OUTLIERS & SUSPICIOUS VALUES ~~~~
+--- TIME OCC most common values (count, time, top 10) ---
+35198 1200
+26573 1800
+25189 1700
+24779 2000
+23074 1900
+22878 2200
+21878 2100
+20818 1600
+20223 1500
+17799 1400
+--- Vict Age range (min, max, zero or negative, over 100) ---
+min -4, max 120, <= 0: 269315, > 100: 1
+--- LAT or LON equal to 0 (missing location) ---
+2240
