@@ -13,7 +13,7 @@ OUT="$PROJECT_DIR/output"
 REPORT="$OUT/inspection.txt"
 
 # check that dataset exists
-if [[ ! -f "$RAW" ]]; then
+if [[ ! -r "$RAW" ]]; then
     echo "Error - missing $RAW" >&2
     exit 1
 fi
@@ -52,13 +52,6 @@ pair_diff() {
     echo "--- file type ---"
     file "$RAW"
 
-    echo "--- ends with newline? ---"
-    if [[ $(tail -c 1 "$RAW" | wc -l) -eq 1 ]]; then    # last char is newline if wc outputs 1
-        echo "yes"
-    else
-        echo "no"
-    fi
-
     echo "--- lines with carriage returns (\\r) ---"
     grep -c $'\r' "$RAW" || true    # grep exits 1 if counted 0; || true continues the script
 
@@ -77,13 +70,16 @@ pair_diff() {
     echo "--- lines containing \"\" (empty quotes) ---"
     grep -c '""' "$RAW" || true
 
+    echo "--- lines containing ' (any position) ---"
+    grep -c "'" "$RAW" || true
+
     # with " as separator, complete quotes would give odd num of fields
     echo "--- lines with an odd number of quotes ---"
     awk -F'"' 'NF > 0 && NF % 2 == 0 { bad++ } END { print bad + 0 }' "$RAW"    
 
     section "NUMBER OF RECORDS & FIELDS"
 
-    echo "--- line counts: wc -l vs awk ---"
+    echo "--- line counts: wc -l vs awk (differs by 1 if last last doesn't have newline) ---"
     wc_lines=$(wc -l < "$RAW")
     awk_lines=$(awk 'END { print NR }' "$RAW")
     echo "wc -l: $wc_lines      awk: $awk_lines"
@@ -128,11 +124,11 @@ pair_diff() {
     echo "All rows have $EXPECTED_FIELDS fields."
 
     section "FIELD NAMES, TYPES, & MISSING VALUES"
-    echo "(MISSING = empty or only spaces; NUMERIC = number value; TEXT = anything else)"
+    echo "(MISSING = empty or only spaces; NUMERIC = number value; TEXT = anything else; EXAMPLE = first non-blank value)"
 
     awk -F'\t' -v n="$EXPECTED_FIELDS" '
         NR==1 { for (i=1; i <= n; i++) name[i] = $i; next }  # save column names
-        NR==2 { for (i=1; i <= n; i++) example[i] = $i }    # save first row as example
+        { for (i=1; i <= n; i++) if (example[i] == "" && $i !~ /^ *$/) example[i] = $i }  # save first non-blank value as example
         {                                                   # for every row, sort value
             for (i=1; i<=n; i++) {
                 if ($i ~ /^ *$/)                        missing[i]++
@@ -145,6 +141,24 @@ pair_diff() {
             printf "%-3s %-15s %9s %9s %9s %s\n", "#", "COLUMN", "MISSING", "NUMERIC", "TEXT", "EXAMPLE"
             for (i = 1; i <= n; i++)
                 printf "%-3d %-15s %9d %9d %9d %s\n", i, name[i], missing[i], num[i], text[i], substr(example[i], 1, 30)
+        }' "$TSV"
+
+    echo "--- fields starting with ' (count, column) ---"
+    awk -F'\t' -v n="$EXPECTED_FIELDS" -v q="'" '
+        NR == 1 { for (i = 1; i <= n; i++) name[i] = $i; next }   # save column names
+        {
+            for (i=1; i <= n; i++)
+                if (substr($i, 1, 1) == q) { count[i]++; total++ }  # first char is single quote
+        } END {
+            for (i=1; i <= n; i++)
+                if (count[i] > 0) print count[i] "\t" name[i]
+            print total + 0 " fields start with " q
+        }' "$TSV"
+
+    echo "--- Crm Cd 3 values that are not blank and not numeric (line, DR_NO, Crm Cd 1-4) ---"
+    awk -F'\t' '
+        NR > 1 && $23 !~ /^ *$/ && $23 !~ /^-?[0-9]+(\.[0-9]+)?$/ {                 # not missing and not a number
+            print "line " NR ": " $1 "\t[" $21 "]\t[" $22 "]\t[" $23 "]\t[" $24 "]"
         }' "$TSV"
 
     section "DUPLICATE RECORDS"
@@ -199,6 +213,28 @@ pair_diff() {
     echo "--- Weapon Used Cd codes with more than one Weapon Desc ---"
     pair_diff 17 18
 
+    echo "--- Weapon Used Cd + Weapon Desc: rows where only one is blank ---"
+    awk -F'\t' '
+        NR > 1 && $17 ~ /^ *$/ && $18 !~ /^ *$/ { code_only++ }     # code blank
+        NR > 1 && $17 !~ /^ *$/ && $18 ~ /^ *$/ { desc_only++ }     # desc blank
+        END { print code_only + 0 " code blank only, " desc_only + 0 " desc blank only" }
+    ' "$TSV"
+
+    echo "--- extra spaces per column ---"
+    awk -F'\t' -v n="$EXPECTED_FIELDS" '
+        NR == 1 { for (i=1; i <= n; i++) name[i] = $i; next }   # save column names
+        { 
+            for (i=1; i <= n; i++) {
+                if ($i ~ /^ /) lead[i]++    # starts with space
+                if ($i ~ / $/) trail[i]++   # ends with space
+                if ($i ~ /  /) double[i]++  # two spaces in a row
+            }
+        } END {
+            printf "%-3s %-15s %9s %9s %9s\n", "#", "COLUMN", "LEADING", "TRAILING", "DOUBLE"
+            for (i=1; i <= n; i++)
+                printf "%-3d %-15s %9d %9d %9d\n", i, name[i], lead[i], trail[i], double[i]
+        }' "$TSV"
+
     section "DATES & TIMES"
 
     echo "--- DATE OCC formats (count, shape: 0=digit, Z=letter) ---"
@@ -214,6 +250,19 @@ pair_diff() {
     echo "--- DATE OCC months (count, second part of date) ---"
     tail -n +2 "$TSV" | cut -f3 |
         awk '{ print $2 }' |                # print second part
+        sort | uniq -c
+
+    echo "--- DATE OCC day range per month (month, smallest, largest) ---"    # for catching dates outside of normal range
+    tail -n +2 "$TSV" | cut -f3 |
+        awk '{
+                d = $3 + 0                                      # treat day as number
+                if (min[$2] == "" || d < min[$2]) min[$2] = d   # if not assigned yet or d < min, store d
+                if (d > max[$2]) max[$2] = d                    # if d > max day, store d
+            } END { for (m in max) print m "\t" min[m] "\t" max[m] }' | sort
+
+    echo "--- DATE OCC Feb 29 dates (count, year) ... should only be 2020 or 2024 ---"
+    tail -n +2 "$TSV" | cut -f3 |
+        awk '$2 == "Feb" && $3 == "29" { print $1 }' |
         sort | uniq -c
 
     echo "--- TIME OCC formats (count, shape: 0=digit) ---"

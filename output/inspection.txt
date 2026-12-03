@@ -3,8 +3,6 @@ Inspection of: /Users/katia/github/cs133-Processing-Crime-Data/data/raw/crimes.c
 ~~~ FILE FORMAT & STRUCTURE ~~~~
 --- file type ---
 /Users/katia/github/cs133-Processing-Crime-Data/data/raw/crimes.csv: CSV text
---- ends with newline? ---
-no
 --- lines with carriage returns (\r) ---
 1004894
 --- lines ending with carriage return ---
@@ -17,11 +15,13 @@ no
 433153
 --- lines containing "" (empty quotes) ---
 0
+--- lines containing ' (any position) ---
+4639
 --- lines with an odd number of quotes ---
 0
 
 ~~~ NUMBER OF RECORDS & FIELDS ~~~~
---- line counts: wc -l vs awk ---
+--- line counts: wc -l vs awk (differs by 1 if last last doesn't have newline) ---
 wc -l:  1004894      awk: 1004895
 --- data rows (excluding header) ---
 1004894
@@ -45,7 +45,7 @@ wc -l:  1004894      awk: 1004895
 All rows have 28 fields.
 
 ~~~ FIELD NAMES, TYPES, & MISSING VALUES ~~~~
-(MISSING = empty or only spaces; NUMERIC = number value; TEXT = anything else)
+(MISSING = empty or only spaces; NUMERIC = number value; TEXT = anything else; EXAMPLE = first non-blank value)
 #   COLUMN            MISSING   NUMERIC      TEXT EXAMPLE
 1   DR_NO                   0   1004894         0 211507896
 2   Date Rptd               0         0   1004894 2021 Apr 11 12:00:00 AM
@@ -63,18 +63,22 @@ All rows have 28 fields.
 14  Vict Descent       144643         0    860251 H
 15  Premis Cd              16   1004878         0 501
 16  Premis Desc           588         0   1004306 SINGLE FAMILY DWELLING
-17  Weapon Used Cd     677678    327216         0 
-18  Weapon Desc        677678         0    327216 
+17  Weapon Used Cd     677678    327216         0 200
+18  Weapon Desc        677678         0    327216 KNIFE WITH BLADE 6INCHES OR LE
 19  Status                  1         0   1004893 IC
 20  Status Desc             0         0   1004894 Invest Cont
 21  Crm Cd 1               11   1004883         0 354
-22  Crm Cd 2           935740     69154         0 
-23  Crm Cd 3          1002579      2314         1 
-24  Crm Cd 4          1004830        64         0 
+22  Crm Cd 2           935740     69154         0 860
+23  Crm Cd 3          1002579      2314         1 998
+24  Crm Cd 4          1004830        64         0 998
 25  LOCATION                0         4   1004890 7800    BEEMAN                
-26  Cross Street       850666        32    154196 
+26  Cross Street       850666        32    154196 N  GAULT
 27  LAT                     0   1004894         0 34.2124
 28  LON                     0   1004894         0 -118.4092
+--- fields starting with ' (count, column) ---
+0 fields start with '
+--- Crm Cd 3 values that are not blank and not numeric (line, DR_NO, Crm Cd 1-4) ---
+line 6362: 202015834	[210]	[998]	[202 Mar 14 12:00:00 AM]	[]
 
 ~~~ DUPLICATE RECORDS ~~~~
 --- exact duplicate lines ---
@@ -149,6 +153,38 @@ line 876946: [2401]
 codes with more than one name: 0
 --- Weapon Used Cd codes with more than one Weapon Desc ---
 codes with more than one name: 0
+--- Weapon Used Cd + Weapon Desc: rows where only one is blank ---
+0 code blank only, 0 desc blank only
+--- extra spaces per column ---
+#   COLUMN            LEADING  TRAILING    DOUBLE
+1   DR_NO                   0         0         0
+2   Date Rptd               0         0         0
+3   DATE OCC                0         0         0
+4   TIME OCC                0         0         0
+5   AREA                    0         0         0
+6   AREA NAME               0         0         0
+7   Rpt Dist No             0         0         0
+8   Part 1-2                0         0         0
+9   Crm Cd                  0         0         0
+10  Crm Cd Desc             0         0      8712
+11  Mocodes                 0         0         0
+12  Vict Age                0         0         0
+13  Vict Sex                0         0         0
+14  Vict Descent            0         0         0
+15  Premis Cd               0         0         0
+16  Premis Desc             0         0         0
+17  Weapon Used Cd          0         0         0
+18  Weapon Desc             0         0         0
+19  Status                  0         0         0
+20  Status Desc             0         0         0
+21  Crm Cd 1                0         0         0
+22  Crm Cd 2                0         0         0
+23  Crm Cd 3                0         0         0
+24  Crm Cd 4                0         0         0
+25  LOCATION                0         0    945593
+26  Cross Street            0         0     88165
+27  LAT                     0         0         0
+28  LON                     0         0         0
 
 ~~~ DATES & TIMES ~~~~
 --- DATE OCC formats (count, shape: 0=digit, Z=letter) ---
@@ -172,6 +208,22 @@ codes with more than one name: 0
 78978 Nov
 84127 Oct
 81015 Sep
+--- DATE OCC day range per month (month, smallest, largest) ---
+Apr	1	30
+Aug	1	31
+Dec	1	31
+Feb	1	29
+Jan	1	31
+Jul	1	31
+Jun	1	30
+Mar	1	31
+May	1	31
+Nov	1	30
+Oct	1	31
+Sep	1	30
+--- DATE OCC Feb 29 dates (count, year) ... should only be 2020 or 2024 ---
+ 586 2020
+ 617 2024
 --- TIME OCC formats (count, shape: 0=digit) ---
 1004894 0000
 --- TIME OCC impossible times (hour > 23 or minute > 59) ---
