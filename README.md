@@ -35,7 +35,7 @@ The ZIP is named `linux-detectives-final-project.zip` and has one folder inside 
 | Analysis output | `output/analysis/*.tsv` |
 | Logs | `output/log/` (cleaning logs and err.log) and `output/inspection.txt` |
 | Report | `report.pdf` |
-| README | `README.md` (this file) |
+| README | `README.txt` (this file as plain text; README.md has the same content) |
 | Data dictionary | `data_dictionary.txt` |
 | Contributions | section 15 of this file and `report.pdf` |
 | Tests | `tests/` |
@@ -186,7 +186,7 @@ The script reads the 15-column TSV file produced by 03_clean.sh and uses the yea
 ## 8. Directory contents
 
 ```
-README.md                   this file
+README.txt                  this file (README.md has the same content)
 analyze.sh                  analysis
 data_dictionary.txt         all 28 raw fields: meaning, type, example, missing
 report.pdf                  final written report
