@@ -161,7 +161,7 @@ Ensures fields are converted to basic formatting before converting data from CSV
 
 Normalizes dates, times, and status and appends each to new cleaned fields. The output of 01_clean.sh is used as input.
 - 'DATE OCC' is split by whitespace into year, month, and day, and each part is validated. A special condition is checked to account for leap years. Values that fail are marked 'UNKNOWN'.
-- Times with a length shorter than 4 are zero-padded, and all times are validated based on military time (0-2400 with minutes never exceeding 59). Invalid times are marked 'UNKNOWN'.
+- Times with a length shorter than 4 are zero-padded, and all times are validated based on military time (0000-2359 with minutes never exceeding 59). Invalid times are marked 'UNKNOWN'.
 - Statuses and their descriptions are validated. If a status code is valid but the description is blank, the description is automatically filled with the corresponding description and vice versa. Any invalid codes or descriptions that aren't corrected are marked 'CC' and 'UNKNOWN', respectively.
 - The standardized timestamps and statuses are stored in separate fields to preserve original timestamps and statuses (15 fields total).
 - Any changed rows are copied onto a separate TSV file for review, with fields documenting which fields are unknown and which times were zero-padded. Fixed rows are still kept in the working dataset for later analysis.
