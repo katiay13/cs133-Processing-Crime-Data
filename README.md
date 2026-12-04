@@ -38,7 +38,6 @@ The ZIP is named `linux-detectives-final-project.zip` and has one folder inside 
 | README | `README.txt` (this file as plain text; README.md has the same content) |
 | Data dictionary | `data_dictionary.txt` |
 | Contributions | section 15 of this file and `report.pdf` |
-| Tests | `tests/` |
 | Notes | `docs/` |
 
 Section 8 lists every file and folder.
@@ -198,9 +197,6 @@ scripts/
 docs/
   01_clean-and-02_clean-notes.md   detailed notes on 01_clean and 02_clean
   analysis-notes.md                detailed notes on the analysis
-tests/
-  test_analyze.sh           tests for analyze.sh (counts, rerun, bad input)
-  fixtures/clean_crimes_sample.csv  small made-up test input
 output/
   inspection.txt            inspection report on the raw data
   log/
@@ -344,5 +340,5 @@ Wrote 2 scripts of the cleaning stage: 01_clean and 02_clean, as well as their d
 **Kenny: Normalization & validation** (scripts/03_clean.sh)
 Wrote the normalization part of the cleaning stage. 03_clean fixes whitespace inconsistencies in text fields and runs checks on the output of 02_clean before passing it to analyze.sh. Rows with the wrong number of columns are removed and rows with errors/inconsistencies are flagged for review. Also wrote this README.
 
-**Eric: Data analysis** (analyze.sh, tests/test_analyze.sh)
+**Eric: Data analysis** (analyze.sh)
 Wrote the analysis stage, which reads the cleaned 15-column TSV file produced by 03_clean.sh and analyzes crime records from 2020 to 2023. Used Bash, awk, and sort to calculate yearly, monthly, and hourly crime trends, the most common crime types, and comparisons between LAPD areas, including weapon-code presence and arrest-status percentages. The script also validates the input structure and generates summary and diagnostic files that point out problems in the data. Also tested the script against sample data and the full cleaned dataset, and documented the analysis process and findings for the final report.

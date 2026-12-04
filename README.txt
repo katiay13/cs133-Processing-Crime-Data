@@ -68,7 +68,6 @@ inside it, linux-detectives-final-project/. The dataset is not included.
                     the same content)
   Data dictionary   data_dictionary.txt
   Contributions     section 15 of this file and report.pdf
-  Tests             tests/
   Notes             docs/
 
 Section 8 lists every file and folder.
@@ -296,9 +295,6 @@ scripts/
 docs/
   01_clean-and-02_clean-notes.md   detailed notes on 01_clean and 02_clean
   analysis-notes.md                detailed notes on the analysis
-tests/
-  test_analyze.sh           tests for analyze.sh (counts, rerun, bad input)
-  fixtures/clean_crimes_sample.csv  small made-up test input
 output/
   inspection.txt            inspection report on the raw data
   log/
@@ -526,7 +522,7 @@ Kenny: Normalization & validation (scripts/03_clean.sh)
   of columns are removed and rows with errors/inconsistencies are flagged
   for review. Also wrote this README.
 
-Eric: Data analysis (analyze.sh, tests/test_analyze.sh)
+Eric: Data analysis (analyze.sh)
   Wrote the analysis stage, which reads the cleaned 15-column TSV file
   produced by 03_clean.sh and analyzes crime records from 2020 to 2023.
   Used Bash, awk, and sort to calculate yearly, monthly, and hourly crime
